@@ -123,8 +123,13 @@ document.addEventListener('DOMContentLoaded', () => {
         const data = await res.json();
         if (data && data.bill) { currentBill = data.bill; renderBillDetails(data.bill); return; }
         showNotFound(code);
-      } else {
+      } else if (res.status === 404) {
         showNotFound(code);
+      } else if (res.status === 400) {
+        alert("Please enter the last 5 digits of your bill number.");
+      } else {
+        // 5xx / gateway errors (for example the free server is still waking up): this is NOT "bill not found"
+        alert("The bill service is not responding right now (error " + res.status + "). Please wait a minute and try again.");
       }
     } catch (e) {
       alert("Could not reach the server. Please check your internet connection and try again.");
